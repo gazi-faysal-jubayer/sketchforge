@@ -12,10 +12,10 @@ from mcp.server.mcpserver import MCPServer
 from . import com
 from .com import SWError
 
-log = logging.getLogger("solidworks_mcp")
+log = logging.getLogger("sketchforge")
 
 mcp = MCPServer(
-    "solidworks",
+    "sketchforge",
     instructions=(
         "Drive SolidWorks. Lengths are mm, angles degrees, mass g, unless a tool says otherwise. "
         "Every tool returns compact JSON: {ok:true,...} or {ok:false,error,code,hint}. "
