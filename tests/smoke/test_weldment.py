@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from solidworks_mcp.tools import core, sketch as sk, weldment as W
+from sketchforge.tools import core, sketch as sk, weldment as W
 
 from .conftest import call
 

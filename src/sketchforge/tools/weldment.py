@@ -9,11 +9,11 @@ from ..app import tool
 from ..com import SWError, cast
 from ..helpers import MM, dispatches, doc, fast, feat_out, last_feat
 
-PROFILE_ROOT = os.environ.get("SWMCP_WELDMENT_PROFILES", "")
+PROFILE_ROOT = os.environ.get("SKETCHFORGE_WELDMENT_PROFILES", "")
 
 
 def _root(app) -> str:
-    """Weldment profile folder: SWMCP_WELDMENT_PROFILES, else the SolidWorks file-location setting."""
+    """Weldment profile folder: SKETCHFORGE_WELDMENT_PROFILES, else the SolidWorks file-location setting."""
     if PROFILE_ROOT:
         return PROFILE_ROOT
     pref = getattr(com.C, "swFileLocationsWeldmentProfiles", None)
@@ -24,7 +24,7 @@ def _root(app) -> str:
     hits = glob.glob(os.path.join(os.environ.get("PROGRAMDATA", r"C:\ProgramData"), "SOLIDWORKS", "SOLIDWORKS *",
                                   "weldment profiles"))
     if not hits:
-        raise SWError("Weldment profile folder not found", hint="Set SWMCP_WELDMENT_PROFILES.")
+        raise SWError("Weldment profile folder not found", hint="Set SKETCHFORGE_WELDMENT_PROFILES.")
     return sorted(hits)[-1]
 
 

@@ -22,11 +22,11 @@ import pywintypes
 import win32com.client as wc
 from win32com.client import gencache
 
-log = logging.getLogger("solidworks_mcp")
+log = logging.getLogger("sketchforge")
 
 SW_TLB = "{83A33D31-27C5-11CE-BFD4-00400513BB57}"  # sldworks.tlb
 CONST_TLB = "{4687F359-55D0-4CD3-B6CF-2EB42C11F989}"  # swconst.tlb
-TIMEOUT = float(os.environ.get("SWMCP_TIMEOUT", "300"))
+TIMEOUT = float(os.environ.get("SKETCHFORGE_TIMEOUT", "300"))
 # HRESULTs that mean the SolidWorks process is gone.
 DEAD = {-2147023174, -2147417848, -2147023170, -2147418111, -2147220999}
 
@@ -87,7 +87,7 @@ def run(fn, timeout: float | None = None):
     except cf.TimeoutError:
         _stuck = fut
         raise SWError(f"Timed out after {timeout or TIMEOUT:.0f}s", code="timeout",
-                      hint="Raise SWMCP_TIMEOUT for very large files, or check SolidWorks for a modal dialog.") from None
+                      hint="Raise SKETCHFORGE_TIMEOUT for very large files, or check SolidWorks for a modal dialog.") from None
 
 
 def _guarded(fn):
@@ -203,9 +203,9 @@ def connect(mode: str = "auto"):
 
 
 def sw():
-    """Current ISldWorks, connecting on first use (SWMCP_MODE, default auto)."""
+    """Current ISldWorks, connecting on first use (SKETCHFORGE_MODE, default auto)."""
     if state.app is None:
-        connect(os.environ.get("SWMCP_MODE", "auto"))
+        connect(os.environ.get("SKETCHFORGE_MODE", "auto"))
     return state.app
 
 

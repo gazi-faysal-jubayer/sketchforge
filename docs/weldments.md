@@ -18,7 +18,7 @@ weldment_cutlist()
 ```
 
 ## Notes
-- The profile folder comes from the SolidWorks file-location setting. Override it with `SWMCP_WELDMENT_PROFILES`.
+- The profile folder comes from the SolidWorks file-location setting. Override it with `SKETCHFORGE_WELDMENT_PROFILES`.
 - Each group is one feature, whatever its length, which keeps frames light. Use one 3D sketch for the whole frame and several `structural_member` calls with `segments=[...]` for different profiles.
 - The cut list feeds weldment drawings and BOMs.
 
