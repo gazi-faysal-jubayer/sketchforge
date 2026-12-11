@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 240" role="img" aria-labelledby="t">
+  <title id="t">solidworks-mcp: let Claude drive SolidWorks</title>
+  <rect width="960" height="240" rx="28" fill="#13213D"/>
+  <g transform="translate(24 8) scale(0.875)">
+    <g stroke="#13213D" stroke-width="5" stroke-linejoin="round">
+      <path d="M128 62 L194 100 L128 138 L62 100 Z" fill="#FFC857"/>
+      <path d="M62 100 L128 138 L128 214 L62 176 Z" fill="#E09F1F"/>
+      <path d="M128 138 L194 100 L194 176 L128 214 Z" fill="#B8770B"/>
+    </g>
+    <path d="M205 34 C207 50 210 53 226 55 C210 57 207 60 205 76 C203 60 200 57 184 55 C200 53 203 50 205 34 Z" fill="#5EEAD4"/>
+    <circle cx="179" cy="82" r="5" fill="#5EEAD4"/>
+  </g>
+  <text x="250" y="122" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="64" font-weight="700" fill="#F8FAFC">solidworks-mcp</text>
+  <text x="252" y="168" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="26" fill="#CBD5E1">Let Claude model, assemble and draw in SolidWorks</text>
+</svg>

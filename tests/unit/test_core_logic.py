@@ -63,3 +63,15 @@ def test_timeout_then_busy_refusal():
 def test_point_conversion():
     assert helpers.pt([10, 20, 0]) == [0.01, 0.02, 0.0]
     assert helpers.to_mm([0.01]) == [10.0]
+
+
+def test_tool_group_filter(monkeypatch):
+    import importlib
+    import pkgutil
+    from solidworks_mcp import server, tools
+    seen = []
+    monkeypatch.setattr(importlib, "import_module", lambda name: seen.append(name.rsplit(".", 1)[1]))
+    monkeypatch.setenv("SWMCP_TOOLS", "part, drawing")
+    server.load_tools()
+    present = {m.name for m in pkgutil.iter_modules(tools.__path__)}
+    assert set(seen) == {"core", "sketch", "part", "drawing"} & present

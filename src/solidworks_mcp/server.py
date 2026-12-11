@@ -12,9 +12,12 @@ from .app import mcp
 
 
 def load_tools():
-    # Each module in tools/ registers its own tools, so features ship as separate files.
+    """Import tool modules; each registers its own tools. SWMCP_TOOLS=part,drawing,... loads only those
+    groups (plus core and sketch): every tool schema is sent to the model on each request, so fewer = cheaper."""
+    only = {s.strip() for s in os.environ.get("SWMCP_TOOLS", "").split(",") if s.strip()}
     for m in pkgutil.iter_modules(tools.__path__):
-        importlib.import_module(f"{tools.__name__}.{m.name}")
+        if not only or m.name in only | {"core", "sketch"}:
+            importlib.import_module(f"{tools.__name__}.{m.name}")
 
 
 def main():
