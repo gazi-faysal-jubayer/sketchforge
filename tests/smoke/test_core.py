@@ -3,8 +3,8 @@ import os
 
 import pytest
 
-from solidworks_mcp import com
-from solidworks_mcp.tools import core
+from sketchforge import com
+from sketchforge.tools import core
 
 from .conftest import call
 
@@ -14,7 +14,7 @@ pytestmark = pytest.mark.sw
 def _box(title):
     """Minimal box through sw_python-free raw API so core is tested on its own."""
     def build():
-        from solidworks_mcp.helpers import doc, feat_out
+        from sketchforge.helpers import doc, feat_out
         m = doc(title)
         m.Extension.SelectByID2("Front Plane", "PLANE", 0, 0, 0, False, 0, None, 0)
         sk = m.SketchManager
@@ -62,4 +62,4 @@ def test_errors_are_clean():
     r = json.loads(core.dim_set(values={"NOPE@Nothing": 1}))
     assert not r["ok"] or r.get("not_found_or_rejected")
     r = json.loads(core.sw_python(code="result=1"))
-    assert not r["ok"] and "SWMCP_ALLOW_CODE" in r["hint"]
+    assert not r["ok"] and "SKETCHFORGE_ALLOW_CODE" in r["hint"]
