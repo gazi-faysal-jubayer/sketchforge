@@ -70,6 +70,20 @@ def _bom_template(app) -> str:
             return hits[0]
     raise SWError("BOM template bom-standard.sldbomtbt not found", hint="Check Tools > Options > File Locations > BOM Templates.")
 
+def _dimension(m, drw) -> int:
+    """Model dimensions first; views still bare after that get drawing auto-dimensions (baseline)."""
+    C = com.C
+    drw.InsertModelAnnotations3(C.swImportModelItemsFromEntireModel,
+                                C.swInsertDimensionsMarkedForDrawing | C.swInsertholeCallout, True, False, False, False)
+    for name, v in _views(drw):
+        if v.GetDimensionCount4() == 0 and v.GetOrientationName() not in ("*Isometric", "*Trimetric", "*Dimetric"):
+            drw.ActivateView(name)
+            drw.AutoDimension(C.swAutodimEntitiesAll, C.swAutodimSchemeBaseline, C.swAutodimHorizontalPlacementBelow,
+                              C.swAutodimSchemeBaseline, C.swAutodimVerticalPlacementLeft)
+    m.ClearSelection2(True)
+    return sum(v.GetDimensionCount4() for _, v in _views(drw))
+
+
 @tool
 def drawing_create(model: str, views: list[Literal["front", "back", "left", "right", "top", "bottom", "iso",
                                                    "trimetric", "dimetric"]] | None = None,
