@@ -53,6 +53,7 @@ def tool(fn=None, *, com_thread: bool = True, timeout: float | None = None):
             except SWError as e:
                 return dumps({"ok": False, "error": e.error, "code": e.code, "hint": e.hint})
             except pywintypes.com_error as e:
+                log.warning("tool %s: COM error", f.__name__, exc_info=True)
                 msg = (e.excepinfo[2] if e.excepinfo and e.excepinfo[2] else e.strerror)
                 hint = "Argument type mismatch: check units/types" if e.hresult == -2147352571 else None
                 return dumps({"ok": False, "error": f"COM: {msg}", "code": e.hresult, "hint": hint})

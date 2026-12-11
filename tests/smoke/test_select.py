@@ -1,7 +1,7 @@
 import pytest
 
 from solidworks_mcp import com
-from solidworks_mcp.helpers import doc, sel_count, select
+from solidworks_mcp.helpers import cast, doc, sel_count, select
 from solidworks_mcp.tools import sketch as sk
 
 from .conftest import call
@@ -26,6 +26,14 @@ def test_point_picks_on_revolved_cylinder(new_part):
                    {"type": "FACE", "at": [0, 0, 10]}])
         return sel_count(m)
     assert com.run(picks) == 3
+
+    def top_edge_not_bottom():
+        """SelectByID2 picks the bottom rim for a top-rim point when viewed along Y; we must not."""
+        m = doc()
+        select(m, [{"type": "EDGE", "at": [20, 40, 0]}])
+        e = cast(cast(m.SelectionManager, "ISelectionMgr").GetSelectedObject6(1, -1), "IEdge")
+        return e.GetClosestPointOn(0.02, 0.04, 0)[1]
+    assert com.run(top_edge_not_bottom) == pytest.approx(0.04, abs=1e-6)
 
     def miss():
         select(doc(), [{"type": "FACE", "at": [5, 45, 5]}])  # in the air
