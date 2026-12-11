@@ -70,7 +70,13 @@ DIRS = [(0, 1, 0), (0, -1, 0), (1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1)]
 
 def _on_point(sm, typ: str, p) -> bool:
     """Is the most recently selected entity really at p (within 0.01 mm)?"""
-    ent = cast(sm.GetSelectedObject6(sm.GetSelectedObjectCount2(-1), -1), RAY_TYPES[typ][1])
+    n = sm.GetSelectedObjectCount2(-1)
+    ent = cast(sm.GetSelectedObject6(n, -1), RAY_TYPES[typ][1])
+    comp = sm.GetSelectedObjectsComponent4(n, -1)
+    if comp is not None:  # in an assembly, entity geometry is in its component's own coordinates
+        mu = cast(com.sw().GetMathUtility(), "IMathUtility")
+        xf = cast(cast(comp, "IComponent2").Transform2, "IMathTransform").Inverse()
+        p = cast(cast(mu.CreatePoint(doubles(p)), "IMathPoint").MultiplyTransform(xf), "IMathPoint").ArrayData
     q = ent.GetPoint() if typ == "VERTEX" else ent.GetClosestPointOn(*p)
     return q is not None and sum((q[i] - p[i]) ** 2 for i in range(3)) <= 1e-10
 
