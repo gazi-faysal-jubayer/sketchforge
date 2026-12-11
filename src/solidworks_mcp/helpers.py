@@ -23,6 +23,7 @@ class Sel(TypedDict, total=False):
     type: str
     at: list[float]
     mark: int
+    component: str
 
 
 def pt(p) -> list[float]:
@@ -70,7 +71,13 @@ DIRS = [(0, 1, 0), (0, -1, 0), (1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1)]
 
 def _on_point(sm, typ: str, p) -> bool:
     """Is the most recently selected entity really at p (within 0.01 mm)?"""
-    ent = cast(sm.GetSelectedObject6(sm.GetSelectedObjectCount2(-1), -1), RAY_TYPES[typ][1])
+    n = sm.GetSelectedObjectCount2(-1)
+    ent = cast(sm.GetSelectedObject6(n, -1), RAY_TYPES[typ][1])
+    comp = sm.GetSelectedObjectsComponent4(n, -1)
+    if comp is not None:  # in an assembly, entity geometry is in its component's own coordinates
+        mu = cast(com.sw().GetMathUtility(), "IMathUtility")
+        xf = cast(cast(comp, "IComponent2").Transform2, "IMathTransform").Inverse()
+        p = cast(cast(mu.CreatePoint(doubles(p)), "IMathPoint").MultiplyTransform(xf), "IMathPoint").ArrayData
     q = ent.GetPoint() if typ == "VERTEX" else ent.GetClosestPointOn(*p)
     return q is not None and sum((q[i] - p[i]) ** 2 for i in range(3)) <= 1e-10
 
@@ -176,7 +183,10 @@ def dispatches(objs):
 
 
 def last_feat(model):
+    """Newest feature. Sheet metal keeps Flat-Pattern last and inserts new features above it."""
     f = model.FeatureByPositionReverse(0)
+    if f is not None and cast(f, "IFeature").GetTypeName2() == "FlatPattern":
+        f = model.FeatureByPositionReverse(1)
     return cast(f, "IFeature") if f is not None else None
 
 
