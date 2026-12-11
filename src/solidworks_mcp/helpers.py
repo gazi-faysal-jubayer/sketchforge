@@ -23,6 +23,7 @@ class Sel(TypedDict, total=False):
     type: str
     at: list[float]
     mark: int
+    component: str
 
 
 def pt(p) -> list[float]:
@@ -182,7 +183,10 @@ def dispatches(objs):
 
 
 def last_feat(model):
+    """Newest feature. Sheet metal keeps Flat-Pattern last and inserts new features above it."""
     f = model.FeatureByPositionReverse(0)
+    if f is not None and cast(f, "IFeature").GetTypeName2() == "FlatPattern":
+        f = model.FeatureByPositionReverse(1)
     return cast(f, "IFeature") if f is not None else None
 
 
