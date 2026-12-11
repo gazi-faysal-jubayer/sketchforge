@@ -75,3 +75,10 @@ def test_tool_group_filter(monkeypatch):
     server.load_tools()
     present = {m.name for m in pkgutil.iter_modules(tools.__path__)}
     assert set(seen) == {"core", "sketch", "part", "drawing"} & present
+def test_concurrent_calls_queue_instead_of_failing():
+    import threading
+    out = []
+    ts = [threading.Thread(target=lambda i=i: out.append(com.run(lambda: (time.sleep(0.2), i)[1]))) for i in range(3)]
+    [t.start() for t in ts]
+    [t.join() for t in ts]
+    assert sorted(out) == [0, 1, 2]

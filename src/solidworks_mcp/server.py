@@ -7,7 +7,7 @@ import os
 import pkgutil
 import sys
 
-from . import tools
+from . import com, tools
 from .app import mcp
 
 
@@ -30,10 +30,17 @@ def main():
     )
     load_tools()
     transport = os.environ.get("SWMCP_TRANSPORT", "stdio")
-    if transport == "stdio":
-        mcp.run()
-    else:
-        mcp.run(transport, host="127.0.0.1", port=int(os.environ.get("SWMCP_PORT", "8765")))
+    try:
+        if transport == "stdio":
+            mcp.run()
+        else:
+            mcp.run(transport, host="127.0.0.1", port=int(os.environ.get("SWMCP_PORT", "8765")))
+    finally:  # client gone: don't leave an invisible SolidWorks holding a license
+        if com.state.app is not None:
+            try:
+                com.run(com.shutdown, 60)
+            except Exception:
+                com.force_kill()
 
 
 if __name__ == "__main__":
