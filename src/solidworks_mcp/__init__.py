@@ -1,0 +1,1 @@
+"""Claude <-> SolidWorks MCP server."""

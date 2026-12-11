@@ -1,0 +1,37 @@
+"""Entry point: `solidworks-mcp` or `python -m solidworks_mcp`."""
+from __future__ import annotations
+
+import importlib
+import logging
+import os
+import pkgutil
+import sys
+
+from . import tools
+from .app import mcp
+
+
+def load_tools():
+    # Each module in tools/ registers its own tools, so features ship as separate files.
+    for m in pkgutil.iter_modules(tools.__path__):
+        importlib.import_module(f"{tools.__name__}.{m.name}")
+
+
+def main():
+    log_dir = os.path.join(os.environ.get("LOCALAPPDATA", "."), "solidworks-mcp")
+    os.makedirs(log_dir, exist_ok=True)
+    logging.basicConfig(  # never stdout: it carries the MCP protocol
+        level=os.environ.get("SWMCP_LOG", "INFO"),
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+        handlers=[logging.StreamHandler(sys.stderr), logging.FileHandler(os.path.join(log_dir, "server.log"), encoding="utf-8")],
+    )
+    load_tools()
+    transport = os.environ.get("SWMCP_TRANSPORT", "stdio")
+    if transport == "stdio":
+        mcp.run()
+    else:
+        mcp.run(transport, host="127.0.0.1", port=int(os.environ.get("SWMCP_PORT", "8765")))
+
+
+if __name__ == "__main__":
+    main()

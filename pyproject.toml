@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "solidworks-mcp"
+version = "0.1.0"
+description = "MCP server that lets Claude drive SolidWorks over COM: parts, assemblies, drawings, weldments, sheet metal, surfacing, patterns, reverse engineering."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = ["mcp>=2.3,<3", "pywin32>=311"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+solidworks-mcp = "solidworks_mcp.server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["sw: needs a real, licensed SolidWorks (run with -m sw)"]
+addopts = "-m 'not sw'"
