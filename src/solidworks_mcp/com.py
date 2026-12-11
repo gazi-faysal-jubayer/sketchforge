@@ -71,7 +71,7 @@ _pending: cf.Future | None = None
 
 # Worker-thread state. Only touched inside run().
 mod = C = ENUMS = None
-state = types.SimpleNamespace(app=None, pid=None, launched=False, mode=None, ours=set())
+state = types.SimpleNamespace(app=None, pid=None, launched=False, mode=None, ours=[])
 
 
 def run(fn, timeout: float | None = None):
@@ -112,6 +112,26 @@ def cast(obj, iface: str):
     cls = getattr(mod, iface)
     ole = getattr(obj, "_oleobj_", obj)
     return cls(ole.QueryInterface(cls.CLSID, pythoncom.IID_IDispatch))
+
+
+def _unk(model):
+    return getattr(model, "_oleobj_", model).QueryInterface(pythoncom.IID_IUnknown)
+
+
+def own(model):
+    """Remember a document this server opened/created. By COM identity: titles change on save/export."""
+    if not is_ours(model):
+        state.ours.append(_unk(model))
+
+
+def is_ours(model) -> bool:
+    u = _unk(model)
+    return any(u == o for o in state.ours)
+
+
+def disown(model):
+    u = _unk(model)
+    state.ours[:] = [o for o in state.ours if o != u]
 
 
 def _sw_pids() -> set[int]:

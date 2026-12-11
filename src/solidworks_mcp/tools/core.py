@@ -64,7 +64,7 @@ def doc_new(kind: Literal["part", "assembly", "drawing"] = "part", template: str
     if m is None:
         raise SWError("NewDocument failed", hint="Check the template path and that SolidWorks has a valid license.")
     m = cast(m, "IModelDoc2")
-    com.state.ours.add(m.GetTitle())
+    com.own(m)
     return _doc_brief(m)
 
 
@@ -83,7 +83,7 @@ def doc_open(path: str, mode: Literal["full", "lightweight", "ldr", "viewonly"] 
         if m is None:
             raise SWError(f"Import failed: {decode('swFileLoadError_e', err)}", code=err)
         m = cast(m, "IModelDoc2")
-        com.state.ours.add(m.GetTitle())
+        com.own(m)
         return {**_doc_brief(m), "imported": True}
     C = com.C
     opts = C.swOpenDocOptions_Silent | (C.swOpenDocOptions_ReadOnly if readonly else 0)
@@ -96,7 +96,7 @@ def doc_open(path: str, mode: Literal["full", "lightweight", "ldr", "viewonly"] 
                       hint="swFutureVersion: file is from a newer SolidWorks. swFileNotFoundError: check path." if err else None)
     m = cast(m, "IModelDoc2")
     if not already:
-        com.state.ours.add(m.GetTitle())
+        com.own(m)
     out = _doc_brief(m)
     if warn:
         out["warnings"] = decode("swFileLoadWarning_e", warn)
@@ -118,10 +118,7 @@ def doc_save(path: str | None = None, title: str | None = None, copy: bool = Fal
         path = os.path.abspath(path)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         opts = C.swSaveAsOptions_Silent | (C.swSaveAsOptions_Copy if copy else 0)
-        old = m.GetTitle()
         ok, err, warn = m.Extension.SaveAs(path, 0, opts, None, 0, 0)
-        if ok and old in com.state.ours:
-            com.state.ours.add(m.GetTitle())
     if not ok:
         raise SWError(f"Save failed: {decode('swFileSaveError_e', err)}", code=err,
                       hint="swFileSaveWithRebuildError: fix errors from model_info first. Format errors: wrong doc type for that extension.")
@@ -138,16 +135,16 @@ def doc_close(title: str | None = None, save: bool = False, force: bool = False)
     """Close a document (default: active). Refuses documents the user opened unless force=True."""
     m = doc(title)
     t = m.GetTitle()
-    if t not in com.state.ours and not force:
+    if not com.is_ours(m) and not force:
         raise SWError(f"{t} was opened by the user, not by this server", hint="Pass force=True to close it anyway.")
     if save and m.GetPathName():
         m.Save3(com.C.swSaveAsOptions_Silent, 0, 0)
     elif m.GetSaveFlag() and not save:
+        com.disown(m)
         com.sw().QuitDoc(t)  # discard changes without a prompt
-        com.state.ours.discard(t)
         return {"closed": t, "discarded_changes": True}
+    com.disown(m)
     com.sw().CloseDoc(t)
-    com.state.ours.discard(t)
     return {"closed": t}
 
 
