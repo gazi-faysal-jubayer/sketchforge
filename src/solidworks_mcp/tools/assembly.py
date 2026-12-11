@@ -53,7 +53,7 @@ def asm_insert(path: str, at: list[float] | None = None, config: str = "", fix: 
     (do this for the first, base component). Position the rest with mate()."""
     m, asm = _asm(title)
     app = com.sw()
-    path = os.path.abspath(path)
+    path = os.path.realpath(path)  # long form: 8.3 short paths don't match open documents
     ext = os.path.splitext(path)[1].lower()
     if ext not in (".sldprt", ".sldasm") or not os.path.exists(path):
         raise SWError(f"Not a saved part/assembly: {path}")
@@ -75,6 +75,7 @@ def asm_insert(path: str, at: list[float] | None = None, config: str = "", fix: 
         c.Select4(False, None, False)
         asm.FixComponent()
     m.ClearSelection2(True)
+    app.ActivateDoc3(m.GetTitle(), False, 0, 0)  # keep the assembly active for the next call
     return _brief(c)
 
 
