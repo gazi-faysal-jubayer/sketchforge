@@ -1,4 +1,4 @@
-"""Reverse engineering: import meshes and neutral CAD, repair, measure what a body is made of,
+﻿"""Reverse engineering: import meshes and neutral CAD, repair, measure what a body is made of,
 and dump a native model's feature tree + sketches as a recipe to rebuild or modify."""
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ def import_model(path: str, mesh_as: Literal["solid", "surface", "graphics"] = "
     """Import STEP/IGES/Parasolid/ACIS/STL/OBJ/3MF/VRML into a new part. Meshes (STL/OBJ/3MF/VRML) become a
     solid (each facet a face; measurable, cut-able), surface, or lightweight graphics body. units: mesh units."""
     app = com.sw()
-    path = os.path.abspath(path)
+    path = os.path.realpath(path)
     if not os.path.exists(path):
         raise SWError(f"File not found: {path}")
     C = com.C
