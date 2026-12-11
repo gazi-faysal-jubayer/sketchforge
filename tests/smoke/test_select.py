@@ -1,8 +1,8 @@
 import pytest
 
-from solidworks_mcp import com
-from solidworks_mcp.helpers import cast, doc, sel_count, select
-from solidworks_mcp.tools import sketch as sk
+from sketchforge import com
+from sketchforge.helpers import cast, doc, sel_count, select
+from sketchforge.tools import sketch as sk
 
 from .conftest import call
 

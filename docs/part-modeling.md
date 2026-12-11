@@ -33,4 +33,4 @@ material(name="6061-T6 (SS)")
 ```
 
 ## Not covered
-Hole Wizard (thread callouts), countersinks and thin-feature extrudes have no tools yet. With `SWMCP_ALLOW_CODE=1` you can reach them through `sw_python`.
+Hole Wizard (thread callouts), countersinks and thin-feature extrudes have no tools yet. With `SKETCHFORGE_ALLOW_CODE=1` you can reach them through `sw_python`.
