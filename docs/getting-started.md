@@ -6,8 +6,8 @@
 
 ## Install
 ```powershell
-git clone https://github.com/gazi-faysal-jubayer/solidworks-mcp
-cd solidworks-mcp
+git clone https://github.com/gazi-faysal-jubayer/sketchforge
+cd sketchforge
 python -m venv .venv
 .venv\Scripts\pip install -e .
 ```
@@ -16,31 +16,31 @@ On first use, the server generates Python wrappers from the installed SolidWorks
 ## Connect a client
 **Claude Code**
 ```powershell
-claude mcp add solidworks -- "C:\path\to\solidworks-mcp\.venv\Scripts\solidworks-mcp.exe"
+claude mcp add sketchforge -- "C:\path\to\sketchforge\.venv\Scripts\sketchforge.exe"
 ```
 **Claude Desktop**: add this to `%APPDATA%\Claude\claude_desktop_config.json`:
 ```json
 {
   "mcpServers": {
-    "solidworks": {
-      "command": "C:\\path\\to\\solidworks-mcp\\.venv\\Scripts\\solidworks-mcp.exe",
-      "env": { "SWMCP_MODE": "auto", "SWMCP_TOOLS": "part,patterns,assembly,drawing" }
+    "sketchforge": {
+      "command": "C:\\path\\to\\sketchforge\\.venv\\Scripts\\sketchforge.exe",
+      "env": { "SKETCHFORGE_MODE": "auto", "SKETCHFORGE_TOOLS": "part,patterns,assembly,drawing" }
     }
   }
 }
 ```
-If you install the [add-in](addin.md), its **Claude MCP > Copy Claude config** menu item produces this snippet with your path filled in.
+If you install the [add-in](addin.md), its **SketchForge > Copy Claude config** menu item produces this snippet with your path filled in.
 
 ## Settings (environment variables)
 | Variable | Default | Meaning |
 |---|---|---|
-| `SWMCP_MODE` | `auto` | `auto` attaches to a running SolidWorks, otherwise starts one headless. Also `attach`, `headless` or `visible`. |
-| `SWMCP_TOOLS` | all | Comma-separated groups to load: `part,patterns,assembly,drawing,weldment,sheetmetal,surfacing,reverse`. `core` and `sketch` always load. |
-| `SWMCP_TIMEOUT` | `300` | Seconds before a call times out. |
-| `SWMCP_ALLOW_CODE` | off | `1` enables `run_macro` and `sw_python`. |
-| `SWMCP_WELDMENT_PROFILES` | SolidWorks setting | Weldment profile folder. |
-| `SWMCP_TRANSPORT` / `SWMCP_PORT` | `stdio` / `8765` | `streamable-http` serves on `127.0.0.1`. |
-| `SWMCP_LOG` | `INFO` | Log level. The log is at `%LOCALAPPDATA%\solidworks-mcp\server.log`. |
+| `SKETCHFORGE_MODE` | `auto` | `auto` attaches to a running SolidWorks, otherwise starts one headless. Also `attach`, `headless` or `visible`. |
+| `SKETCHFORGE_TOOLS` | all | Comma-separated groups to load: `part,patterns,assembly,drawing,weldment,sheetmetal,surfacing,reverse`. `core` and `sketch` always load. |
+| `SKETCHFORGE_TIMEOUT` | `300` | Seconds before a call times out. |
+| `SKETCHFORGE_ALLOW_CODE` | off | `1` enables `run_macro` and `sw_python`. |
+| `SKETCHFORGE_WELDMENT_PROFILES` | SolidWorks setting | Weldment profile folder. |
+| `SKETCHFORGE_TRANSPORT` / `SKETCHFORGE_PORT` | `stdio` / `8765` | `streamable-http` serves on `127.0.0.1`. |
+| `SKETCHFORGE_LOG` | `INFO` | Log level. The log is at `%LOCALAPPDATA%\sketchforge\server.log`. |
 
 ## First conversation
 1. *"What's open in SolidWorks?"* runs `sw_status` and connects.

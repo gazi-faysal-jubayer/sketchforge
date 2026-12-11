@@ -24,4 +24,4 @@ A tool never throws past the server. A bad call can't take the MCP connection do
 2. Run `model_info(what=["errors","features"])` to see what's broken.
 3. Run `undo()` to step back, or fix the cause with `dim_set`.
 4. Busy or timed out: close any dialog in SolidWorks. If the server launched SolidWorks, `sw_connect(mode="restart")`.
-5. Check the details in `%LOCALAPPDATA%\solidworks-mcp\server.log`, or in the add-in's task pane.
+5. Check the details in `%LOCALAPPDATA%\sketchforge\server.log`, or in the add-in's task pane.

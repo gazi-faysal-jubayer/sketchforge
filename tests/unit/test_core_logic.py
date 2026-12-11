@@ -4,9 +4,9 @@ import time
 
 import pytest
 
-from solidworks_mcp import com, helpers
-from solidworks_mcp.app import dumps, tool
-from solidworks_mcp.com import SWError
+from sketchforge import com, helpers
+from sketchforge.app import dumps, tool
+from sketchforge.com import SWError
 
 
 @pytest.fixture(autouse=True)
@@ -68,10 +68,10 @@ def test_point_conversion():
 def test_tool_group_filter(monkeypatch):
     import importlib
     import pkgutil
-    from solidworks_mcp import server, tools
+    from sketchforge import server, tools
     seen = []
     monkeypatch.setattr(importlib, "import_module", lambda name: seen.append(name.rsplit(".", 1)[1]))
-    monkeypatch.setenv("SWMCP_TOOLS", "part, drawing")
+    monkeypatch.setenv("SKETCHFORGE_TOOLS", "part, drawing")
     server.load_tools()
     present = {m.name for m in pkgutil.iter_modules(tools.__path__)}
     assert set(seen) == {"core", "sketch", "part", "drawing"} & present

@@ -1,4 +1,4 @@
-# solidworks-mcp documentation
+# sketchforge documentation
 
 - [Getting started](getting-started.md): install, connect Claude Code or Claude Desktop, settings
 - [Headless use and large files](headless-and-large-files.md)
@@ -6,7 +6,7 @@
 - [Architecture](architecture.md)
 
 ## Tool reference
-| Group (`SWMCP_TOOLS` name) | Page |
+| Group (`SKETCHFORGE_TOOLS` name) | Page |
 |---|---|
 | `core`, always loaded | below |
 | `sketch`, always loaded | below |
@@ -28,7 +28,7 @@
 | `doc_new`, `doc_open`, `doc_save`, `doc_close`, `doc_list`, `doc_activate` | File handling. `doc_open` has `mode=lightweight` and `ldr` for large files and imports neutral formats. `doc_save(path=…)` exports by file extension. |
 | `model_info` | Summary, paged feature tree, dimension names and values, rebuild errors, mass, configurations, properties. |
 | `dim_set`, `doc_props`, `rebuild`, `undo` | Edit dimensions (mm or deg), set custom properties, rebuild, undo. |
-| `run_macro`, `sw_python` | Run a `.swp` macro, or Python against the API. Both need `SWMCP_ALLOW_CODE=1`. |
+| `run_macro`, `sw_python` | Run a `.swp` macro, or Python against the API. Both need `SKETCHFORGE_ALLOW_CODE=1`. |
 
 ### Sketch (verified)
 | Tool | What it does |

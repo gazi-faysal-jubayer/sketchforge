@@ -1,7 +1,7 @@
 # Architecture
 
 ```
-Claude / MCP client ──stdio──> solidworks-mcp (Python, MCPServer)
+Claude / MCP client ──stdio──> sketchforge (Python, MCPServer)
                                   │  one COM thread (job queue, timeout)
                                   ▼
                            SLDWORKS.exe (COM, out of process)  <──  optional add-in (menu + log pane)
@@ -9,7 +9,7 @@ Claude / MCP client ──stdio──> solidworks-mcp (Python, MCPServer)
 
 | File | Role |
 |---|---|
-| `server.py` | Entry point. Loads `tools/*` (filtered by `SWMCP_TOOLS`) and runs stdio or HTTP. Logs never go to stdout. |
+| `server.py` | Entry point. Loads `tools/*` (filtered by `SKETCHFORGE_TOOLS`) and runs stdio or HTTP. Logs never go to stdout. |
 | `app.py` | The `MCPServer` instance and the `@tool` decorator: run on the COM thread, catch every error, return compact JSON. |
 | `com.py` | The COM thread, typelib wrappers (`gencache` from `sldworks.tlb`/`swconst.tlb`, version read from the registry), enum decoding, connect, restart, kill, and document ownership by COM identity. |
 | `helpers.py` | Units, `doc()`, selection with verified point picks, feature result and error checks, `fast()` (pause graphics), arrays. |
