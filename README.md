@@ -1,8 +1,8 @@
-# solidworks-mcp
+﻿# SketchForge
 
 An MCP server that lets Claude (or any MCP client) drive **SolidWorks** on Windows. Claude can model parts, build assemblies, make drawings, and import and export files.
 
-> Independent open-source project. It is not affiliated with, endorsed by, or sponsored by Dassault Systèmes. SOLIDWORKS is a trademark of Dassault Systèmes.
+> Independent open-source project. It is not affiliated with, endorsed by, or sponsored by Dassault SystÃ¨mes. SOLIDWORKS is a trademark of Dassault SystÃ¨mes.
 
 ## Requirements
 - Windows with a licensed SolidWorks install. It is tested on SolidWorks 2026.
@@ -10,25 +10,25 @@ An MCP server that lets Claude (or any MCP client) drive **SolidWorks** on Windo
 
 ## Install
 ```powershell
-git clone https://github.com/gazi-faysal-jubayer/solidworks-mcp
-cd solidworks-mcp
+git clone https://github.com/gazi-faysal-jubayer/sketchforge
+cd sketchforge
 python -m venv .venv
 .venv\Scripts\pip install -e .
 ```
 
 ## Use with Claude Code
 ```powershell
-claude mcp add solidworks -- "C:\path\to\solidworks-mcp\.venv\Scripts\solidworks-mcp.exe"
+claude mcp add sketchforge -- "C:\path\to\sketchforge\.venv\Scripts\sketchforge.exe"
 ```
 
 ## Use with Claude Desktop
 Add this to `claude_desktop_config.json`:
 ```json
-{ "mcpServers": { "solidworks": { "command": "C:\\path\\to\\solidworks-mcp\\.venv\\Scripts\\solidworks-mcp.exe" } } }
+{ "mcpServers": { "sketchforge": { "command": "C:\\path\\to\\sketchforge\\.venv\\Scripts\\sketchforge.exe" } } }
 ```
 
 ## How it connects
-| `SWMCP_MODE` | Behaviour |
+| `SKETCHFORGE_MODE` | Behaviour |
 |---|---|
 | `auto` (default) | Attaches to a running SolidWorks. If none is running, it starts one headless. |
 | `attach` | Only uses a running SolidWorks. |
@@ -42,9 +42,9 @@ The server never closes documents you opened, unless you pass `force=True`. It o
 ## Environment variables
 | Variable | Default | Purpose |
 |---|---|---|
-| `SWMCP_TIMEOUT` | `300` | Seconds before a call times out. Raise it for huge assemblies. |
-| `SWMCP_ALLOW_CODE` | off | Set to `1` to enable `run_macro` and `sw_python`, which run arbitrary code. |
-| `SWMCP_TRANSPORT` | `stdio` | Set to `streamable-http` to serve on `127.0.0.1:SWMCP_PORT`. |
+| `SKETCHFORGE_TIMEOUT` | `300` | Seconds before a call times out. Raise it for huge assemblies. |
+| `SKETCHFORGE_ALLOW_CODE` | off | Set to `1` to enable `run_macro` and `sw_python`, which run arbitrary code. |
+| `SKETCHFORGE_TRANSPORT` | `stdio` | Set to `streamable-http` to serve on `127.0.0.1:SKETCHFORGE_PORT`. |
 
 ## Tests
 ```powershell

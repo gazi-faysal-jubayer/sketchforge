@@ -30,7 +30,7 @@ def _doc_brief(m) -> dict:
 def sw_status() -> dict:
     """Connection state and open documents. Does not start SolidWorks."""
     if com.state.app is None:
-        return {"connected": False, "hint": "Any tool connects on first use (SWMCP_MODE, default auto)."}
+        return {"connected": False, "hint": "Any tool connects on first use (SKETCHFORGE_MODE, default auto)."}
     app = com.state.app
     active = app.ActiveDoc
     return {"connected": True, **_info(app), "docs": [_doc_brief(m) for m in docs()],
@@ -302,13 +302,13 @@ def undo(steps: int = 1, title: str | None = None) -> dict:
 
 
 def _code_allowed():
-    if os.environ.get("SWMCP_ALLOW_CODE") != "1":
-        raise SWError("Disabled", hint="Set SWMCP_ALLOW_CODE=1 in the MCP server environment to allow running code.")
+    if os.environ.get("SKETCHFORGE_ALLOW_CODE") != "1":
+        raise SWError("Disabled", hint="Set SKETCHFORGE_ALLOW_CODE=1 in the MCP server environment to allow running code.")
 
 
 @tool
 def run_macro(path: str, module: str = "", procedure: str = "main") -> dict:
-    """Run a SolidWorks VBA macro (.swp). Needs SWMCP_ALLOW_CODE=1."""
+    """Run a SolidWorks VBA macro (.swp). Needs SKETCHFORGE_ALLOW_CODE=1."""
     _code_allowed()
     ok, err = com.sw().RunMacro2(os.path.realpath(path), module, procedure, 1, 0)
     if not ok:
@@ -318,7 +318,7 @@ def run_macro(path: str, module: str = "", procedure: str = "main") -> dict:
 
 @tool
 def sw_python(code: str) -> dict:
-    """Escape hatch for any SolidWorks API not covered by a tool. Needs SWMCP_ALLOW_CODE=1.
+    """Escape hatch for any SolidWorks API not covered by a tool. Needs SKETCHFORGE_ALLOW_CODE=1.
     Runs Python with: app (ISldWorks), model (active IModelDoc2 or None), cast(obj,'IFace2'), C (all sw constants),
     MM=0.001, DEG. Assign the answer to `result` (must be JSON-serialisable)."""
     _code_allowed()
