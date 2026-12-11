@@ -58,26 +58,17 @@ def _to_sheet(view, p_mm):
 
 
 def _bom_template(app) -> str:
-    exe_dir = os.path.dirname(app.GetExecutablePath())
-    hits = glob.glob(os.path.join(exe_dir, "lang", "*", "bom-standard.sldbomtbt"))
-    if not hits:
-        raise SWError("BOM template bom-standard.sldbomtbt not found")
-    return hits[0]
-
-
-def _dimension(m, drw) -> int:
-    """Model dimensions first; views still bare after that get drawing auto-dimensions (baseline)."""
-    C = com.C
-    drw.InsertModelAnnotations3(C.swImportModelItemsFromEntireModel,
-                                C.swInsertDimensionsMarkedForDrawing | C.swInsertholeCallout, True, False, False, False)
-    for name, v in _views(drw):
-        if v.GetDimensionCount4() == 0 and v.GetOrientationName() not in ("*Isometric", "*Trimetric", "*Dimetric"):
-            drw.ActivateView(name)
-            drw.AutoDimension(C.swAutodimEntitiesAll, C.swAutodimSchemeBaseline, C.swAutodimHorizontalPlacementBelow,
-                              C.swAutodimSchemeBaseline, C.swAutodimVerticalPlacementLeft)
-    m.ClearSelection2(True)
-    return sum(v.GetDimensionCount4() for _, v in _views(drw))
-
+    # GetExecutablePath returns the install folder on SW 2026 (not the exe); also honour the
+    # BOM-template locations set in SolidWorks options.
+    exe = app.GetExecutablePath() or ""
+    roots = [exe, os.path.dirname(exe)]
+    roots += (app.GetUserPreferenceStringValue(com.C.swFileLocationsBOMTemplates) or "").split(";")
+    for r in filter(None, roots):
+        hits = glob.glob(os.path.join(r, "bom-standard.sldbomtbt")) + \
+            glob.glob(os.path.join(r, "lang", "*", "bom-standard.sldbomtbt"))
+        if hits:
+            return hits[0]
+    raise SWError("BOM template bom-standard.sldbomtbt not found", hint="Check Tools > Options > File Locations > BOM Templates.")
 
 @tool
 def drawing_create(model: str, views: list[Literal["front", "back", "left", "right", "top", "bottom", "iso",
