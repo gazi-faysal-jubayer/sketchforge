@@ -1,13 +1,13 @@
-# Assemblies
+﻿# Assemblies
 
 | Tool | What it does | Status |
 |---|---|---|
 | `asm_insert` | Inserts a saved part or assembly at a point (mm). `fix=true` grounds it; do this for the base component. | verified |
 | `asm_components` | Lists each component's name, file, origin (mm), fixed and suppressed state. Paged for big assemblies. | verified |
-| `mate` | Coincident, concentric, parallel, perpendicular, tangent, distance, angle or lock. Alignment is closest, aligned or anti-aligned. | verified (concentric, coincident) |
+| `mate` | Coincident, concentric, parallel, perpendicular, tangent, distance, angle or lock. Alignment is closest, aligned or anti-aligned. | verified (concentric, coincident, parallel by component reference) |
 | `asm_fix` | Fixes or floats a component. | verified |
 | `component_pattern` | Linear or circular pattern of components. Instances share one file. | verified |
-| `interference` | Lists clashing components and the overlap volume (mm³). | verified (no-clash case) |
+| `interference` | Lists clashing components and the overlap volume (mmÂ³). | verified (no-clash case) |
 
 ## Picking geometry in an assembly
 - **Faces and edges by point**, in assembly coordinates: `{"type":"FACE","at":[x,y,z]}`. Use `asm_components` to see where each component's origin is. **Read positions again after each mate**, because mates move parts.
@@ -25,6 +25,6 @@ interference()
 ```
 
 ## Large assemblies
-- Open with `doc_open(path, mode="lightweight")`. It loads in seconds instead of minutes. Use `ldr` or `viewonly` for read-only review.
+- Open with `doc_open(path, mode="lightweight")`. It loads in seconds instead of minutes. Use `ldr` (Large Design Review) for read-only review.
 - Use `component_pattern` instead of inserting many copies. Instances share one file and need no mates.
 - `asm_components` is paged (`offset` and `limit`). Raise `SWMCP_TIMEOUT` if rebuilds take longer than 5 minutes.
