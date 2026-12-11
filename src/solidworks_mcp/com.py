@@ -7,12 +7,15 @@ from __future__ import annotations
 
 import concurrent.futures as cf
 import contextlib
+import ctypes
 import logging
 import os
 import subprocess
 import sys
+import threading
 import types
 import winreg
+from ctypes import wintypes
 
 import pythoncom
 import pywintypes
@@ -100,7 +103,10 @@ def _guarded(fn):
 
 
 def cast(obj, iface: str):
-    """Typed wrapper for a SolidWorks object (SW objects have no IDispatch type info, so QI by IID)."""
+    """Typed wrapper for a SolidWorks object (SW objects expose no IDispatch type info).
+    Only relabels the object's IDispatch: SolidWorks routes every Invoke to the object's primary
+    dispatch. Fine for ModelDoc2 <-> PartDoc/AssemblyDoc/DrawingDoc (merged dispatch), wrong for
+    e.g. ISketch -> IFeature. Get such objects from an API that returns them (FeatureByName, ...)."""
     if obj is None:
         return None
     cls = getattr(mod, iface)
@@ -114,6 +120,30 @@ def _sw_pids() -> set[int]:
     return {int(line.split('","')[1]) for line in out.splitlines() if line.startswith('"SLDWORKS')}
 
 
+def _dismiss_startup_dialogs(before: set[int], stop: threading.Event, seen: list[str]):
+    """While we launch SolidWorks, press OK on its message boxes (e.g. 'Toolbar information is
+    inconsistent' after a crash). Invisible instances would otherwise wait on them forever."""
+    user32 = ctypes.windll.user32
+    proc = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    while not stop.wait(1.0):
+        new = _sw_pids() - before
+
+        def cb(h, _):
+            pid = wintypes.DWORD()
+            user32.GetWindowThreadProcessId(h, ctypes.byref(pid))
+            if pid.value in new and user32.IsWindowVisible(h):
+                buf = ctypes.create_unicode_buffer(256)
+                user32.GetClassNameW(h, buf, 256)
+                if buf.value == "#32770":
+                    user32.GetWindowTextW(h, buf, 256)
+                    seen.append(buf.value)
+                    user32.PostMessageW(h, 0x0111, 1, 0)  # WM_COMMAND, IDOK
+            return True
+
+        if new:
+            user32.EnumWindows(proc(cb), 0)
+
+
 def connect(mode: str = "auto"):
     """auto: attach if running else start headless. attach | headless | visible | restart."""
     if mode == "restart":
@@ -122,8 +152,16 @@ def connect(mode: str = "auto"):
     before = _sw_pids()
     if mode == "attach" and not before:
         raise SWError("SolidWorks is not running", hint="Start it, or use mode='headless'.")
-    # SolidWorks is a multi-use COM server: DispatchEx attaches to a running instance if there is one.
-    app = cast(wc.DispatchEx("SldWorks.Application"), "ISldWorks")
+    stop, seen = threading.Event(), []
+    if not before:
+        threading.Thread(target=_dismiss_startup_dialogs, args=(before, stop, seen), daemon=True).start()
+    try:
+        # SolidWorks is a multi-use COM server: DispatchEx attaches to a running instance if there is one.
+        app = cast(wc.DispatchEx("SldWorks.Application"), "ISldWorks")
+    finally:
+        stop.set()
+    if seen:
+        log.warning("dismissed SolidWorks startup dialogs: %s", seen)
     pid = app.GetProcessID()
     state.app, state.pid, state.launched = app, pid, pid not in before
     state.mode = "attach" if not state.launched else ("visible" if mode == "visible" else "headless")

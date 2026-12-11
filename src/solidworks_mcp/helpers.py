@@ -5,6 +5,9 @@ import math
 from contextlib import contextmanager
 from typing import TypedDict
 
+import pythoncom
+from win32com.client import VARIANT
+
 from . import com
 from .com import SWError, cast
 
@@ -85,7 +88,8 @@ def feat_out(model, feat, what: str) -> dict:
         model.ClearSelection2(True)
         raise SWError(f"{what} failed (SolidWorks returned nothing)",
                       hint="Usually wrong/missing selections or geometry that can't be built. Check model_info(errors).")
-    f = cast(feat, "IFeature")
+    # Creation APIs return varied objects (IRefPlane, ...) that can't be recast; the new feature is last.
+    f = last_feat(model)
     code, warn = f.GetErrorCode2()
     out = {"feature": f.Name, "type": f.GetTypeName2()}
     if code:
@@ -118,6 +122,28 @@ def fast(model):
         fm.EnableFeatureTree = True
         if view is not None:
             cast(view, "IModelView").EnableGraphicsUpdate = True
+
+
+def doubles(vals):
+    """SAFEARRAY of doubles (SolidWorks rejects VARIANT arrays of variants for numeric input)."""
+    return VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, [float(v) for v in vals])
+
+
+def dispatches(objs):
+    return VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_DISPATCH, [getattr(o, "_oleobj_", o) for o in objs])
+
+
+def last_feat(model):
+    f = model.FeatureByPositionReverse(0)
+    return cast(f, "IFeature") if f is not None else None
+
+
+def new_feat(model, before, what: str):
+    """For API calls that return nothing: the newest feature, if it changed."""
+    f = last_feat(model)
+    if f is None or (before is not None and f.Name == before.Name):
+        return feat_out(model, None, what)
+    return feat_out(model, f, what)
 
 
 def decode(enum: str, value: int) -> list[str] | str | int:
