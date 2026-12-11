@@ -44,3 +44,23 @@ def test_convert_shelled_box(new_part):
     assert r["feature"]
     flat = call(S.flatten)["size_mm"]
     assert sorted(flat)[0] == pytest.approx(2, abs=0.01)  # sharp-cornered walls need rips; base at least converts
+
+
+def test_cutout_on_sheet_metal_names_the_right_sketch(new_part):
+    """Sheet metal keeps Flat-Pattern last; new sketches/cuts must still be reported by their own names."""
+    call(sk.sketch, on="top", entities=[{"rect": [0, 0, 100, 60]}])
+    call(S.sheet_metal_base, thickness=2)
+    ymax = call(core.model_info)["bbox_mm"][1][1]
+    r = call(sk.sketch, on={"type": "FACE", "at": [50, ymax, -30]}, entities=[{"circle": [50, 30, 10]}])
+    assert r["sketch"].startswith("Sketch") and r["sketch"] != "Sketch1"
+
+    def cut():
+        m = doc()
+        select(m, [{"name": r["sketch"], "type": "SKETCH"}])
+        f = m.FeatureManager.FeatureCut4(True, False, False, 1, 0, 0, 0, False, False, False, False, 0, 0, False,
+                                         False, False, False, True, True, True, True, True, False, 0, 0, False, False)
+        return feat_out(m, f, "cut")
+    assert com.run(cut)["feature"] != "Flat-Pattern"
+    v = call(core.model_info, what=["mass"])["mass"]["volume_mm3"]
+    assert v == pytest.approx(2 * (6000 - 3.14159265 * 100), rel=1e-3)
+    assert sorted(call(S.flatten)["size_mm"])[0] == pytest.approx(2, abs=0.01)
