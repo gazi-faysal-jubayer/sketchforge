@@ -27,4 +27,4 @@ interference()
 ## Large assemblies
 - Open with `doc_open(path, mode="lightweight")`. It loads in seconds instead of minutes. Use `ldr` (Large Design Review) for read-only review.
 - Use `component_pattern` instead of inserting many copies. Instances share one file and need no mates.
-- `asm_components` is paged (`offset` and `limit`). Raise `SWMCP_TIMEOUT` if rebuilds take longer than 5 minutes.
+- `asm_components` is paged (`offset` and `limit`). Raise `SKETCHFORGE_TIMEOUT` if rebuilds take longer than 5 minutes.

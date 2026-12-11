@@ -4,9 +4,9 @@ import time
 
 import pytest
 
-from solidworks_mcp import com, helpers
-from solidworks_mcp.app import dumps, tool
-from solidworks_mcp.com import SWError
+from sketchforge import com, helpers
+from sketchforge.app import dumps, tool
+from sketchforge.com import SWError
 
 
 @pytest.fixture(autouse=True)

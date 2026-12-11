@@ -2,9 +2,9 @@ import math
 
 import pytest
 
-from solidworks_mcp import com
-from solidworks_mcp.helpers import doc, feat_out, select
-from solidworks_mcp.tools import assembly as A, core, sketch as sk
+from sketchforge import com
+from sketchforge.helpers import doc, feat_out, select
+from sketchforge.tools import assembly as A, core, sketch as sk
 
 from .conftest import call
 
