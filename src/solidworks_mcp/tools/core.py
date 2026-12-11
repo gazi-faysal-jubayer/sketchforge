@@ -74,7 +74,7 @@ def doc_open(path: str, mode: Literal["full", "lightweight", "ldr"] = "full",
     """Open a document. Large files: assemblies with mode='lightweight' load far faster; 'ldr' (Large Design
     Review) is fastest but view-only. Non-native files (STEP, IGES, STL, Parasolid, DXF, ...) are imported."""
     app = com.sw()
-    path = os.path.abspath(path)
+    path = os.path.realpath(path)
     if not os.path.exists(path):
         raise SWError(f"File not found: {path}")
     ext = os.path.splitext(path)[1].lower()
@@ -117,7 +117,7 @@ def doc_save(path: str | None = None, title: str | None = None, copy: bool = Fal
             raise SWError("Document has never been saved", hint="Pass path=.")
         ok, err, warn = m.Save3(C.swSaveAsOptions_Silent, 0, 0)
     else:
-        path = os.path.abspath(path)
+        path = os.path.realpath(path)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         opts = C.swSaveAsOptions_Silent | (C.swSaveAsOptions_Copy if copy else 0)
         ok, err, warn = m.Extension.SaveAs(path, 0, opts, None, 0, 0)
@@ -310,7 +310,7 @@ def _code_allowed():
 def run_macro(path: str, module: str = "", procedure: str = "main") -> dict:
     """Run a SolidWorks VBA macro (.swp). Needs SWMCP_ALLOW_CODE=1."""
     _code_allowed()
-    ok, err = com.sw().RunMacro2(os.path.abspath(path), module, procedure, 1, 0)
+    ok, err = com.sw().RunMacro2(os.path.realpath(path), module, procedure, 1, 0)
     if not ok:
         raise SWError(f"Macro failed: {decode('swRunMacroError_e', err)}", code=err)
     return {"ran": path}
