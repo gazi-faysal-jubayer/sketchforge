@@ -1,12 +1,8 @@
-<<<<<<< HEAD
-<p align="center"><img src="assets/banner.svg" alt="sketchforge" width="720"></p>
-=======
-﻿# SketchForge
->>>>>>> main
+<p align="center"><img src="assets/banner.svg" alt="SketchForge" width="720"></p>
 
-An MCP server that lets **Claude** (or any MCP client) drive **SolidWorks** on Windows. Describe a part, an assembly or a drawing, and Claude builds it in SolidWorks with real features you can edit.
+**SketchForge** is an MCP server that lets **Claude** (or any MCP client) drive **SolidWorks** on Windows. Describe a part, an assembly or a drawing, and Claude builds it in SolidWorks with real features you can edit.
 
-> Independent open-source project. It is not affiliated with, endorsed by, or sponsored by Dassault SystÃ¨mes. SOLIDWORKS is a trademark of Dassault SystÃ¨mes.
+> Independent open-source project. It is not affiliated with, endorsed by, or sponsored by Dassault Systèmes. SOLIDWORKS is a trademark of Dassault Systèmes.
 
 ## What it can do
 | Area | Tools |
@@ -35,7 +31,6 @@ claude mcp add sketchforge -- "$PWD\.venv\Scripts\sketchforge.exe"
 ```
 Then ask Claude: *"Make a 100×60×10 mm aluminium plate with four 6.6 mm counterbored holes 10 mm from the corners, then a drawing of it as PDF."*
 
-<<<<<<< HEAD
 For Claude Desktop setup, connection modes and every setting, see [Getting started](docs/getting-started.md).
 
 ## Design in one paragraph
@@ -45,37 +40,6 @@ A Python MCP server drives SolidWorks out of process over COM. It uses early-bou
 - Output is compact, rounded JSON. Big lists (features, components) are paged.
 - `SKETCHFORGE_TOOLS=part,drawing` loads only the tool groups you need. All tool schemas go to the model on every turn. The always-on core and sketch tools (17) are about 2.4k tokens; the full set of 60 is about 11k.
 - `sw_python` is an escape hatch for anything not wrapped. It's off by default; turn it on with `SKETCHFORGE_ALLOW_CODE=1`.
-=======
-## Use with Claude Code
-```powershell
-claude mcp add sketchforge -- "C:\path\to\sketchforge\.venv\Scripts\sketchforge.exe"
-```
-
-## Use with Claude Desktop
-Add this to `claude_desktop_config.json`:
-```json
-{ "mcpServers": { "sketchforge": { "command": "C:\\path\\to\\sketchforge\\.venv\\Scripts\\sketchforge.exe" } } }
-```
-
-## How it connects
-| `SKETCHFORGE_MODE` | Behaviour |
-|---|---|
-| `auto` (default) | Attaches to a running SolidWorks. If none is running, it starts one headless. |
-| `attach` | Only uses a running SolidWorks. |
-| `headless` | Starts an invisible SolidWorks, unless one is already running. |
-| `visible` | Starts a visible SolidWorks. |
-
-"Headless" means SolidWorks runs invisibly. It still needs a license and a logged-in Windows desktop session, because SolidWorks has no true server mode.
-
-The server never closes documents you opened, unless you pass `force=True`. It only kills a SolidWorks instance that it started itself.
-
-## Environment variables
-| Variable | Default | Purpose |
-|---|---|---|
-| `SKETCHFORGE_TIMEOUT` | `300` | Seconds before a call times out. Raise it for huge assemblies. |
-| `SKETCHFORGE_ALLOW_CODE` | off | Set to `1` to enable `run_macro` and `sw_python`, which run arbitrary code. |
-| `SKETCHFORGE_TRANSPORT` | `stdio` | Set to `streamable-http` to serve on `127.0.0.1:SKETCHFORGE_PORT`. |
->>>>>>> main
 
 ## Tests
 ```powershell
