@@ -64,6 +64,29 @@ def docs():
     return list(_docs(com.sw()))
 
 
+RAY_TYPES = {"FACE": ("swSelFACES", "IFace2"), "EDGE": ("swSelEDGES", "IEdge"), "VERTEX": ("swSelVERTICES", "IVertex")}
+DIRS = [(0, 1, 0), (0, -1, 0), (1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1)]
+
+
+def _select_by_ray(model, typ: str, p, append: bool, mark: int) -> bool:
+    """Fallback for point picks SelectByID2 misses (it ray-picks along the view, which headless
+    instances don't really have). Shoot short rays at p from 6 sides; keep a hit that lies on p."""
+    swtype, iface = RAY_TYPES[typ]
+    ext, sm = model.Extension, cast(model.SelectionManager, "ISelectionMgr")
+    tol = 1e-5  # 0.01 mm
+    for d in DIRS:
+        start = [p[i] + d[i] * 1e-3 for i in range(3)]
+        if not ext.SelectByRay(*start, -d[0], -d[1], -d[2], 2e-4, getattr(com.C, swtype), append, mark, 0):
+            continue
+        n = sm.GetSelectedObjectCount2(-1)
+        ent = cast(sm.GetSelectedObject6(n, -1), iface)
+        q = ent.GetPoint() if typ == "VERTEX" else ent.GetClosestPointOn(*p)
+        if q is not None and sum((q[i] - p[i]) ** 2 for i in range(3)) <= tol * tol:
+            return True
+        sm.DeSelect2(n, -1)
+    return False
+
+
 def select(model, items: list[Sel] | None, clear: bool = True, append: bool = False):
     """Select items in order. Raises with the item that failed."""
     if clear and not append:
@@ -71,8 +94,10 @@ def select(model, items: list[Sel] | None, clear: bool = True, append: bool = Fa
     ext = model.Extension
     for i, it in enumerate(items or []):
         x, y, z = pt(it.get("at", (0, 0, 0)))
-        ok = ext.SelectByID2(it.get("name", ""), it.get("type", "").upper(), x, y, z,
-                             append or i > 0, int(it.get("mark", 0)), None, 0)
+        typ, add, mark = it.get("type", "").upper(), append or i > 0, int(it.get("mark", 0))
+        ok = ext.SelectByID2(it.get("name", ""), typ, x, y, z, add, mark, None, 0)
+        if not ok and "at" in it and typ in RAY_TYPES:
+            ok = _select_by_ray(model, typ, (x, y, z), add, mark)
         if not ok:
             raise SWError(f"Could not select {dict(it)}",
                           hint="Check the name with model_info, or that the point lies on the entity (mm).")
