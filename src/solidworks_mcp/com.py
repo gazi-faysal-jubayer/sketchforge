@@ -67,7 +67,7 @@ def _load_typelibs():
 
 
 _pool = cf.ThreadPoolExecutor(max_workers=1, initializer=pythoncom.CoInitialize, thread_name_prefix="sw-com")
-_pending: cf.Future | None = None
+_stuck: cf.Future | None = None  # a call that timed out and may still hold the COM thread
 
 # Worker-thread state. Only touched inside run().
 mod = C = ENUMS = None
@@ -75,15 +75,17 @@ state = types.SimpleNamespace(app=None, pid=None, launched=False, mode=None, our
 
 
 def run(fn, timeout: float | None = None):
-    """Run fn() on the COM thread. Refuses new work while a call is stuck (e.g. a modal dialog)."""
-    global _pending
-    if _pending is not None and not _pending.done():
-        raise SWError("SolidWorks is still busy with a previous call",
+    """Run fn() on the COM thread; concurrent calls queue. After a call times out (e.g. a modal dialog),
+    new calls are refused until it finishes, so they don't pile up behind it."""
+    global _stuck
+    if _stuck is not None and not _stuck.done():
+        raise SWError("SolidWorks is still busy with a call that timed out",
                       hint="A dialog may be open in SolidWorks. Dismiss it, or call sw_connect(mode='restart') if the server launched SolidWorks.")
-    _pending = _pool.submit(_guarded, fn)
+    fut = _pool.submit(_guarded, fn)
     try:
-        return _pending.result(timeout or TIMEOUT)
+        return fut.result(timeout or TIMEOUT)
     except cf.TimeoutError:
+        _stuck = fut
         raise SWError(f"Timed out after {timeout or TIMEOUT:.0f}s", code="timeout",
                       hint="Raise SWMCP_TIMEOUT for very large files, or check SolidWorks for a modal dialog.") from None
 
@@ -183,9 +185,16 @@ def connect(mode: str = "auto"):
     if seen:
         log.warning("dismissed SolidWorks startup dialogs: %s", seen)
     pid = app.GetProcessID()
-    state.app, state.pid, state.launched = app, pid, pid not in before
-    state.mode = "attach" if not state.launched else ("visible" if mode == "visible" else "headless")
-    if state.launched:
+    launched = pid not in before
+    # Invisible and not under user control = a headless instance an earlier server run left behind
+    # (client killed before shutdown). Adopt it so restart/shutdown work. A user-started SolidWorks
+    # always has UserControl set, even while still loading.
+    adopted = not launched and not app.Visible and not app.UserControl
+    if adopted:
+        log.warning("adopting invisible SolidWorks pid=%s from an earlier run", pid)
+    state.app, state.pid, state.launched = app, pid, launched or adopted
+    state.mode = "attach" if not state.launched else ("visible" if mode == "visible" and launched else "headless")
+    if state.launched and pid not in before:
         app.Visible = state.mode == "visible"
         app.UserControl = state.mode == "visible"
         app.CommandInProgress = state.mode == "headless"  # faster out-of-process calls
@@ -219,8 +228,17 @@ def kill():
 
 
 def wait_idle(seconds: float = 30) -> bool:
-    if _pending is None:
+    if _stuck is None:
         return True
     with contextlib.suppress(Exception):
-        _pending.result(seconds)
-    return _pending.done()
+        _stuck.result(seconds)
+    return _stuck.done()
+
+
+def shutdown():
+    """Server exit: close an invisible instance we launched (discarding unsaved work: nobody can see or
+    save it). A visible instance stays open for the user."""
+    if state.app is not None and state.launched and state.mode == "headless":
+        with contextlib.suppress(Exception):
+            state.app.CloseAllDocuments(True)
+        kill()

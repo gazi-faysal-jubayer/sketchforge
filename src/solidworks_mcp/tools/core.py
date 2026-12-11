@@ -69,10 +69,10 @@ def doc_new(kind: Literal["part", "assembly", "drawing"] = "part", template: str
 
 
 @tool
-def doc_open(path: str, mode: Literal["full", "lightweight", "ldr", "viewonly"] = "full",
+def doc_open(path: str, mode: Literal["full", "lightweight", "ldr"] = "full",
              readonly: bool = False, config: str = "") -> dict:
-    """Open a document. Large files: assemblies with mode='lightweight' load far faster; 'ldr' (Large Design Review)
-    and 'viewonly' are fastest but read-only. Non-native files (STEP, IGES, STL, Parasolid, DXF, ...) are imported."""
+    """Open a document. Large files: assemblies with mode='lightweight' load far faster; 'ldr' (Large Design
+    Review) is fastest but view-only. Non-native files (STEP, IGES, STL, Parasolid, DXF, ...) are imported."""
     app = com.sw()
     path = os.path.abspath(path)
     if not os.path.exists(path):
@@ -87,8 +87,10 @@ def doc_open(path: str, mode: Literal["full", "lightweight", "ldr", "viewonly"] 
         return {**_doc_brief(m), "imported": True}
     C = com.C
     opts = C.swOpenDocOptions_Silent | (C.swOpenDocOptions_ReadOnly if readonly else 0)
-    opts |= {"full": C.swOpenDocOptions_OverrideDefaultLoadLightweight, "lightweight": C.swOpenDocOptions_LoadLightweight,
-             "ldr": C.swOpenDocOptions_ViewOnly, "viewonly": C.swOpenDocOptions_ViewOnly}[mode]
+    # Override the user's lightweight default either way; LoadLightweight then picks lightweight vs resolved.
+    opts |= {"full": C.swOpenDocOptions_OverrideDefaultLoadLightweight,
+             "lightweight": C.swOpenDocOptions_OverrideDefaultLoadLightweight | C.swOpenDocOptions_LoadLightweight,
+             "ldr": C.swOpenDocOptions_ViewOnly}[mode]
     already = app.GetOpenDocumentByName(path) is not None
     m, err, warn = app.OpenDoc6(path, NATIVE[ext], opts, config, 0, 0)
     if m is None:
