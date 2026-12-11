@@ -42,23 +42,44 @@ namespace SketchForge
             sw = (SldWorks)thisSW;
             cookie = cookieIn;
             sw.SetAddinCallbackInfo2(0, this, cookie);
-            cmdMgr = sw.GetCommandManager(cookie);
-            int err = 0;
-            ICommandGroup g = cmdMgr.CreateCommandGroup2(GroupId, Title, "SketchForge server", "", -1, true, ref err);
-            g.AddCommandItem2("Status", -1, "MCP server status", "Status", 0, "OnStatus", "", 0,
-                              (int)(swCommandItemType_e.swMenuItem));
-            g.AddCommandItem2("Open log", -1, "Open the MCP server log", "Open log", 0, "OnOpenLog", "", 1,
-                              (int)(swCommandItemType_e.swMenuItem));
-            g.AddCommandItem2("Copy Claude config", -1, "Copy the MCP client config to the clipboard",
-                              "Copy config", 0, "OnCopyConfig", "", 2, (int)(swCommandItemType_e.swMenuItem));
-            g.HasMenu = true;
-            g.HasToolbar = false;
-            g.Activate();
-
-            pane = sw.CreateTaskpaneView2("", Title);
-            logPane = new LogPane(LogPath);
-            pane.DisplayWindowFromHandlex64(logPane.Handle.ToInt64());
+            // Menu and task pane are optional extras: if one can't be created (e.g. an invisible SolidWorks
+            // has no UI to host it), log why and still load, instead of SolidWorks silently dropping us.
+            try
+            {
+                cmdMgr = sw.GetCommandManager(cookie);
+                int err = 0;
+                ICommandGroup g = cmdMgr.CreateCommandGroup2(GroupId, Title, "SketchForge server", "", -1, true, ref err);
+                g.AddCommandItem2("Status", -1, "MCP server status", "Status", 0, "OnStatus", "", 0,
+                                  (int)(swCommandItemType_e.swMenuItem));
+                g.AddCommandItem2("Open log", -1, "Open the MCP server log", "Open log", 0, "OnOpenLog", "", 1,
+                                  (int)(swCommandItemType_e.swMenuItem));
+                g.AddCommandItem2("Copy Claude config", -1, "Copy the MCP client config to the clipboard",
+                                  "Copy config", 0, "OnCopyConfig", "", 2, (int)(swCommandItemType_e.swMenuItem));
+                g.HasMenu = true;
+                g.HasToolbar = false;
+                g.Activate();
+            }
+            catch (Exception e) { Note("menu: " + e.Message); }
+            try
+            {
+                pane = sw.CreateTaskpaneView2("", Title);
+                logPane = new LogPane(LogPath);
+                if (pane != null) pane.DisplayWindowFromHandlex64(logPane.Handle.ToInt64());
+            }
+            catch (Exception e) { Note("task pane: " + e.Message); }
+            Note("connected");
             return true;
+        }
+
+        static void Note(string msg)
+        {
+            try
+            {
+                string dir = Path.GetDirectoryName(LogPath);
+                Directory.CreateDirectory(dir);
+                File.AppendAllText(Path.Combine(dir, "addin.log"), DateTime.Now.ToString("s") + " " + msg + System.Environment.NewLine);
+            }
+            catch (IOException) { }
         }
 
         public bool DisconnectFromSW()

@@ -2,7 +2,7 @@
 
 The MCP server works without this add-in: it drives SolidWorks from outside over COM. The add-in only makes that connection visible inside SolidWorks.
 
-- **SketchForge** menu:
+- **Tools > SketchForge** menu:
   - **Status** shows when the server was last active and the last log lines.
   - **Open log** opens the log in Notepad.
   - **Copy Claude config** copies a ready `claude_desktop_config.json` snippet. It sets `SKETCHFORGE_MODE=attach`, so Claude works in *this* SolidWorks window.

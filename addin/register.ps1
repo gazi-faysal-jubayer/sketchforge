@@ -14,4 +14,4 @@ if ($Unregister) {
     if ($exe) { New-Item -Force "HKCU:\Software\SketchForge" | Set-ItemProperty -Name ServerExe -Value $exe.Path }
 }
 if ($LASTEXITCODE) { throw "RegAsm failed" }
-Write-Host "Done. Restart SolidWorks; enable 'Claude MCP' under Tools > Add-Ins if it is not ticked."
+Write-Host "Done. Restart SolidWorks: the menu is under Tools > SketchForge and the log is in the task pane. If missing, tick SketchForge under Tools > Add-Ins."
