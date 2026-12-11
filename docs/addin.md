@@ -1,6 +1,6 @@
 # SolidWorks add-in
 
-The optional add-in adds a **Claude MCP** menu (status, open log, copy client config) and a task pane that tails the server log. See [addin/README.md](../addin/README.md) to build and install it.
+The optional add-in adds a **SketchForge** menu (status, open log, copy client config) and a task pane that tails the server log. See [addin/README.md](../addin/README.md) to build and install it.
 
 | Item | Status |
 |---|---|

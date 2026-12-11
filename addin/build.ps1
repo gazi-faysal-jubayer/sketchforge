@@ -11,9 +11,9 @@ if (-not (Test-Path (Join-Path $redist "SolidWorks.Interop.sldworks.dll"))) { th
 $fw = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
 New-Item -ItemType Directory -Force "$PSScriptRoot\bin" | Out-Null
 # /link embeds the interop types, so the DLL has no runtime dependency on interop assemblies.
-& "$fw\csc.exe" /nologo /target:library /optimize+ /out:"$PSScriptRoot\bin\SolidWorksMcp.Addin.dll" `
+& "$fw\csc.exe" /nologo /target:library /optimize+ /out:"$PSScriptRoot\bin\SketchForge.Addin.dll" `
     /link:"$redist\SolidWorks.Interop.sldworks.dll" /link:"$redist\SolidWorks.Interop.swconst.dll" `
     /link:"$redist\SolidWorks.Interop.swpublished.dll" `
     /reference:System.Windows.Forms.dll /reference:System.Drawing.dll "$PSScriptRoot\ClaudeMcpAddin.cs"
 if ($LASTEXITCODE) { throw "csc failed" }
-Write-Host "Built $PSScriptRoot\bin\SolidWorksMcp.Addin.dll"
+Write-Host "Built $PSScriptRoot\bin\SketchForge.Addin.dll"
