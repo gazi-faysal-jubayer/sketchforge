@@ -49,6 +49,10 @@ def test_status_new_info_dims_save_export_reopen(new_part, out):
     r = call(core.doc_open, path=p)
     assert call(core.doc_props, title=r["title"])["props"]["PartNo"] == "BX-1"
     call(core.doc_close, title=r["title"])
+    for mode in ("lightweight", "ldr"):  # large-file modes open and can be measured
+        r = call(core.doc_open, path=p, mode=mode)
+        assert call(core.model_info, title=r["title"])["size_mm"][0] == pytest.approx(50)
+        call(core.doc_close, title=r["title"])
     call(core.doc_new, kind="part")  # keep fixture's close happy
 
 
