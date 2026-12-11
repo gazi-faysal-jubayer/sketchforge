@@ -25,7 +25,7 @@
 |---|---|
 | `sw_status` | Connection state and open documents. It never starts SolidWorks. |
 | `sw_connect` | `auto`, `attach`, `headless`, `visible` or `restart` (restart only applies to an instance the server launched). |
-| `doc_new`, `doc_open`, `doc_save`, `doc_close`, `doc_list`, `doc_activate` | File handling. `doc_open` has `mode=lightweight`, `ldr` and `viewonly` for large files and imports neutral formats. `doc_save(path=…)` exports by file extension. |
+| `doc_new`, `doc_open`, `doc_save`, `doc_close`, `doc_list`, `doc_activate` | File handling. `doc_open` has `mode=lightweight` and `ldr` for large files and imports neutral formats. `doc_save(path=…)` exports by file extension. |
 | `model_info` | Summary, paged feature tree, dimension names and values, rebuild errors, mass, configurations, properties. |
 | `dim_set`, `doc_props`, `rebuild`, `undo` | Edit dimensions (mm or deg), set custom properties, rebuild, undo. |
 | `run_macro`, `sw_python` | Run a `.swp` macro, or Python against the API. Both need `SWMCP_ALLOW_CODE=1`. |
