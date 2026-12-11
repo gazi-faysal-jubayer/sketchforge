@@ -2,9 +2,9 @@ import os
 
 import pytest
 
-from solidworks_mcp import com
-from solidworks_mcp.helpers import doc, feat_out, select
-from solidworks_mcp.tools import core, drawing, sketch as sk
+from sketchforge import com
+from sketchforge.helpers import doc, feat_out, select
+from sketchforge.tools import core, drawing, sketch as sk
 
 from .conftest import call
 

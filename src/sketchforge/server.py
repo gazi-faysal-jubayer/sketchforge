@@ -1,4 +1,4 @@
-"""Entry point: `solidworks-mcp` or `python -m solidworks_mcp`."""
+"""Entry point: `sketchforge` or `python -m sketchforge`."""
 from __future__ import annotations
 
 import importlib
@@ -18,20 +18,20 @@ def load_tools():
 
 
 def main():
-    log_dir = os.path.join(os.environ.get("LOCALAPPDATA", "."), "solidworks-mcp")
+    log_dir = os.path.join(os.environ.get("LOCALAPPDATA", "."), "sketchforge")
     os.makedirs(log_dir, exist_ok=True)
     logging.basicConfig(  # never stdout: it carries the MCP protocol
-        level=os.environ.get("SWMCP_LOG", "INFO"),
+        level=os.environ.get("SKETCHFORGE_LOG", "INFO"),
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
         handlers=[logging.StreamHandler(sys.stderr), logging.FileHandler(os.path.join(log_dir, "server.log"), encoding="utf-8")],
     )
     load_tools()
-    transport = os.environ.get("SWMCP_TRANSPORT", "stdio")
+    transport = os.environ.get("SKETCHFORGE_TRANSPORT", "stdio")
     try:
         if transport == "stdio":
             mcp.run()
         else:
-            mcp.run(transport, host="127.0.0.1", port=int(os.environ.get("SWMCP_PORT", "8765")))
+            mcp.run(transport, host="127.0.0.1", port=int(os.environ.get("SKETCHFORGE_PORT", "8765")))
     finally:  # client gone: don't leave an invisible SolidWorks holding a license
         if com.state.app is not None:
             try:
