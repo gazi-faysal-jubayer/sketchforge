@@ -76,5 +76,16 @@ def test_insert_mate_pattern_interference(new_part, out):
     c = call(A.component_pattern, components=[pin_name], kind="circular", count=2, angle=90,
              direction={"type": "EDGE", "at": [bx[0], bx[1] + 5, bx[2]]})
     assert c["type"] == "LocalCirPattern"
+    # reference geometry by component (documented Sel form); pin rotation is still free, so this is not over-defined
+    call(A.mate, kind="parallel", a={"component": base_name, "name": "Front Plane", "type": "PLANE"},
+         b={"component": pin_name, "name": "Front Plane", "type": "PLANE"})
     call(A.asm_fix, component=pin_name, fixed=True)
-    call(core.doc_save, path=str(out / "asm.SLDASM"))
+    asm_path = str(out / "asm.SLDASM")
+    call(core.doc_save, path=asm_path)
+    call(core.doc_close)  # active = the assembly (save-as renamed it)
+
+    # large assembly modes: reopen lightweight and LDR, still readable
+    for mode in ("lightweight", "ldr"):
+        r = call(core.doc_open, path=asm_path, mode=mode)
+        assert call(A.asm_components, title=r["title"])["count"] == 5  # + the circular instance
+        call(core.doc_close, title=r["title"])
