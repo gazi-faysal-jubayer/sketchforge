@@ -107,14 +107,23 @@ def sel_count(model) -> int:
     return cast(model.SelectionManager, "ISelectionMgr").GetSelectedObjectCount2(-1)
 
 
+def _as_feature(obj):
+    """The returned object as an IFeature, or None if it is something else (IRefPlane, ...), which a
+    relabelled dispatch can't call. Don't fall back to "last feature" first: sheet metal keeps FlatPattern last."""
+    try:
+        f = cast(obj, "IFeature")
+        return f if isinstance(f.Name, str) and isinstance(f.GetTypeName2(), str) else None
+    except Exception:
+        return None
+
+
 def feat_out(model, feat, what: str) -> dict:
     """Turn a created feature (or None) into a result, with the feature's own error code if any."""
     if feat is None:
         model.ClearSelection2(True)
         raise SWError(f"{what} failed (SolidWorks returned nothing)",
                       hint="Usually wrong/missing selections or geometry that can't be built. Check model_info(errors).")
-    # Creation APIs return varied objects (IRefPlane, ...) that can't be recast; the new feature is last.
-    f = last_feat(model)
+    f = _as_feature(feat) or last_feat(model)
     code, warn = f.GetErrorCode2()
     out = {"feature": f.Name, "type": f.GetTypeName2()}
     if code:
