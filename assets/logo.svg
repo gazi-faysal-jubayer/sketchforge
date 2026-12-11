@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="t">
+  <title id="t">SketchForge monogram</title>
+  <rect width="256" height="256" rx="56" fill="#101828"/>
+  <g transform="translate(-2 10)" fill="none" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M126 66 H82 A22 22 0 0 0 82 110 H104 A22 22 0 0 1 104 154 H58" stroke="#F8FAFC"/>
+    <path d="M154 154 V66 H204" stroke="#F8FAFC"/>
+    <path d="M154 110 H192" stroke="#FF7A1A"/>
+  </g>
+</svg>

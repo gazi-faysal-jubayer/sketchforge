@@ -65,6 +65,16 @@ def test_point_conversion():
     assert helpers.to_mm([0.01]) == [10.0]
 
 
+def test_tool_group_filter(monkeypatch):
+    import importlib
+    import pkgutil
+    from sketchforge import server, tools
+    seen = []
+    monkeypatch.setattr(importlib, "import_module", lambda name: seen.append(name.rsplit(".", 1)[1]))
+    monkeypatch.setenv("SKETCHFORGE_TOOLS", "part, drawing")
+    server.load_tools()
+    present = {m.name for m in pkgutil.iter_modules(tools.__path__)}
+    assert set(seen) == {"core", "sketch", "part", "drawing"} & present
 def test_concurrent_calls_queue_instead_of_failing():
     import threading
     out = []

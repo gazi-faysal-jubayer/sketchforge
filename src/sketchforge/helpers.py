@@ -16,9 +16,7 @@ DOC_KIND = {1: "part", 2: "assembly", 3: "drawing"}
 
 
 class Sel(TypedDict, total=False):
-    """One entity to select. Either name+type, or type+at (a point on the face/edge/vertex, mm).
-    type: PLANE, FACE, EDGE, VERTEX, SKETCH, SKETCHSEGMENT, BODYFEATURE, COMPONENT, AXIS,
-    SOLIDBODY, SURFACEBODY, DATUMPOINT, EXTSKETCHPOINT, DRAWINGVIEW. mark: selection mark some features need."""
+    """name+type, or type+at (point on it, mm). type: PLANE FACE EDGE VERTEX SKETCH BODYFEATURE COMPONENT AXIS."""
     name: str
     type: str
     at: list[float]

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 240" role="img" aria-labelledby="t">
+  <title id="t">SketchForge: let Claude sketch, model and draw in SolidWorks</title>
+  <rect width="960" height="240" rx="28" fill="#101828"/>
+  <g transform="translate(28 16) scale(0.82)" fill="none" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M126 76 H82 A22 22 0 0 0 82 120 H104 A22 22 0 0 1 104 164 H58" stroke="#F8FAFC"/>
+    <path d="M154 164 V76 H204" stroke="#F8FAFC"/>
+    <path d="M154 120 H192" stroke="#FF7A1A"/>
+  </g>
+  <text x="250" y="124" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="68" font-weight="700" fill="#F8FAFC">Sketch<tspan fill="#FF7A1A">Forge</tspan></text>
+  <text x="253" y="170" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="26" fill="#98A2B3">Let Claude sketch, model and draw in SolidWorks</text>
+</svg>
