@@ -2,7 +2,7 @@ import math
 
 import pytest
 
-from solidworks_mcp.tools import core, sketch as sk, surfacing as S
+from sketchforge.tools import core, sketch as sk, surfacing as S
 
 from .conftest import call
 

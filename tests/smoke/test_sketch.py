@@ -1,6 +1,6 @@
 import pytest
 
-from solidworks_mcp.tools import sketch as sk
+from sketchforge.tools import sketch as sk
 
 from .conftest import call
 
