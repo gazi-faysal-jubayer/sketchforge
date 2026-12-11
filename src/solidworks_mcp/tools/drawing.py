@@ -1,4 +1,4 @@
-"""Drawings (blueprints) from models, and the reverse: DXF/DWG drawings into part sketches."""
+﻿"""Drawings (blueprints) from models, and the reverse: DXF/DWG drawings into part sketches."""
 from __future__ import annotations
 
 import glob
@@ -22,7 +22,7 @@ SLOTS = {"front": (0.28, 0.45), "top": (0.28, 0.78), "right": (0.60, 0.45), "iso
 
 def _model_path(model: str) -> str:
     if os.path.splitext(model)[1].lower() in NATIVE and os.path.exists(model):
-        return os.path.abspath(model)
+        return os.path.realpath(model)  # long form; SolidWorks treats an 8.3 path as another file
     m = doc(model)
     path = m.GetPathName()
     if not path:
@@ -195,7 +195,7 @@ def dxf_import(path: str, on: str | dict = "front", title: str | None = None) ->
     """Drawing -> CAD: import a DXF/DWG into a part as a sketch on a plane/face (then extrude/revolve it).
     For image blueprints, read the image and use sketch(...) with the dimensions you see instead."""
     m = doc(title, "part")
-    path = os.path.abspath(path)
+    path = os.path.realpath(path)
     if not os.path.exists(path):
         raise SWError(f"File not found: {path}")
     from ..helpers import last_feat, select
