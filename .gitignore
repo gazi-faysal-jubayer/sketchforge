@@ -10,3 +10,4 @@ addin/**/obj/
 *.SLDASM
 *.SLDDRW
 ~$*
+brag-output*/
