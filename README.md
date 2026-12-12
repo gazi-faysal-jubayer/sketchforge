@@ -2,6 +2,10 @@
 
 **SketchForge** is an MCP server that lets **Claude** (or any MCP client) drive **SolidWorks** on Windows. Describe a part, an assembly or a drawing, and Claude builds it in SolidWorks with real features you can edit.
 
+[![Watch the SketchForge walkthrough on YouTube](https://img.youtube.com/vi/u7laJ2yyokI/maxresdefault.jpg)](https://youtu.be/u7laJ2yyokI)
+
+▶ **[Watch the 5-minute walkthrough](https://youtu.be/u7laJ2yyokI)**: real SolidWorks 2026 footage of a phone case with variable patterns, a spur gear, a gearbox assembly, sheet metal, drawings, reverse engineering and the add-in.
+
 > Independent open-source project. It is not affiliated with, endorsed by, or sponsored by Dassault Systèmes. SOLIDWORKS is a trademark of Dassault Systèmes.
 
 ## What it can do
